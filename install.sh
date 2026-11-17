@@ -18,6 +18,10 @@ run_as_user() {
 }
 
 ensure_not_root_only_home() {
+  if [[ "$USER_NAME" == "root" ]]; then
+    error "Run this as your normal user (in the wheel group), not as root."
+    exit 1
+  fi
   if [[ ! -d "$USER_HOME" ]]; then
     error "Could not resolve home directory for user '$USER_NAME'."
     exit 1
@@ -25,6 +29,11 @@ ensure_not_root_only_home() {
 }
 
 install_base_dependencies() {
+  if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
+    info "Enabling [multilib] repository (needed for Steam)..."
+    sudo sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf
+  fi
+
   info "Updating the system..."
   sudo pacman -Syu --noconfirm
 
@@ -59,7 +68,6 @@ install_packages() {
     hyprlock
     hypridle
     hyprshot
-    grim
     # Bar, launcher, notifications, terminal
     waybar
     rofi
@@ -90,9 +98,15 @@ install_packages() {
     papirus-icon-theme
     ttf-jetbrains-mono-nerd
     noto-fonts-cjk            # Japanese / Chinese / Korean text
-    # Networking (NetworkManager replaces iwd)
+    # Networking (installed only; no services are switched, iwd keeps working)
     networkmanager
     wpa_supplicant
+    iwd
+    dhcpcd
+    iw
+    # Bluetooth + laptop power management (installed only, not enabled)
+    bluez
+    tlp
     # Sound card firmware (Intel SOF laptops)
     sof-firmware
     # Portals (screen share, file dialogs) + Qt Wayland support
@@ -101,7 +115,7 @@ install_packages() {
     xdg-desktop-portal-gtk
     qt5-wayland
     qt6-wayland
-    # Rust toolchain + libs to build plume / audiopanel
+    # Rust toolchain + libs (for building your own apps later)
     rust
     gtk4
     libpulse
@@ -126,10 +140,25 @@ install_packages() {
     obs-studio
     kate
     transmission-gtk
+    transmission-cli
     openssh
+    audacity
+    freecad
+    # CLI utilities
+    bpytop
+    yt-dlp
+    zip
+    poppler
   )
 
   sudo pacman -S --needed --noconfirm "${packages[@]}"
+}
+
+install_steam() {
+  # Interactive on purpose: pacman asks which (lib32-)vulkan driver to use,
+  # so pick the one for your GPU (e.g. lib32-vulkan-intel on Intel).
+  info "Installing Steam (choose your Vulkan driver when asked)..."
+  sudo pacman -S --needed steam
 }
 
 install_aur_packages() {
@@ -138,10 +167,6 @@ install_aur_packages() {
 }
 
 enable_services() {
-  info "Enabling NetworkManager (and disabling iwd)..."
-  sudo systemctl disable --now iwd 2>/dev/null || true
-  sudo systemctl enable --now NetworkManager
-
   info "Enabling PipeWire user services..."
   run_as_user systemctl --user enable pipewire pipewire-pulse wireplumber || warn "Enable PipeWire after first login"
 
@@ -221,36 +246,6 @@ copy_configs() {
   sudo chown -R "$USER_NAME":"$USER_NAME" "$USER_HOME/.config"
 }
 
-# Binaries the configs call but that are NOT installed here (you install these
-# yourself). We only check and print a short note about each missing one.
-warn_missing_optional() {
-  info "Checking for optional helper binaries..."
-
-  # name|short description of what it does / where it's used
-  local optional=(
-    "plume|file manager + file picker (Alt+E, Firefox open/save dialogs)"
-    "audiopanel|audio mixer panel (Waybar volume click / mic right-click)"
-  )
-
-  local missing=()
-  local entry name desc
-  for entry in "${optional[@]}"; do
-    name="${entry%%|*}"
-    desc="${entry#*|}"
-    if ! run_as_user command -v "$name" >/dev/null 2>&1; then
-      missing+=("  - ${name}: ${desc}")
-    fi
-  done
-
-  if (( ${#missing[@]} )); then
-    warn "The following helpers are not installed. Install them separately:"
-    printf '%s\n' "${missing[@]}"
-    warn "See 'Own apps' at the end of this output for the commands."
-  else
-    info "All optional helper binaries are present."
-  fi
-}
-
 install_scripts() {
   info "Installing user scripts to $USER_HOME/.local/bin ..."
 
@@ -258,8 +253,12 @@ install_scripts() {
   run_as_user cp "$REPO_DIR/bin/battery-warning.sh" "$USER_HOME/.local/bin/battery-warning.sh"
   run_as_user chmod +x "$USER_HOME/.local/bin/battery-warning.sh"
 
+  info "Creating $USER_HOME/Pictures/screenshots (hyprshot saves here)..."
+  run_as_user mkdir -p "$USER_HOME/Pictures/screenshots"
+
   sudo chown -R "$USER_NAME":"$USER_NAME" "$USER_HOME/.local/bin"
 }
+
 print_done() {
   cat <<'MSG'
 
@@ -269,20 +268,9 @@ Installed:
 - yay, Oh My Zsh, your .zshrc / .zshenv
 - Hyprland desktop (Waybar, Rofi, Mako, foot, PipeWire, portals)
 - Fonts incl. Japanese (noto-fonts-cjk)
-- Apps: Firefox, Chromium, Discord, Vesktop, OBS, Kate, Transmission, Claude Code
+- Apps: Firefox, Chromium, Discord, Vesktop, OBS, Kate, Transmission, Audacity, FreeCAD, Steam, Claude Code
 - Dev: Rust, Flutter (~/.flutter), JDK 17, Node/npm, PostgreSQL, scrcpy
 - Configs: ~/.config/{hypr,waybar,rofi,mako,foot,xdg-desktop-portal}
-
-Own apps (private repos: put your SSH key in ~/.ssh first):
-
-  plume (file manager + Firefox file picker):
-    git clone git@github.com:Lambda-tron/plume.git ~/plume && ~/plume/portal/install.sh
-    (also makes Firefox use plume for open/save dialogs automatically)
-
-  audiopanel (audio mixer):
-    git clone git@github.com:Lambda-tron/audiopanel.git ~/audiopanel && cd ~/audiopanel \
-      && cargo install --path . \
-      && install -Dm644 packaging/audiopanel.desktop ~/.local/share/applications/audiopanel.desktop
 
 Manual: Android SDK (for Flutter Android builds) goes in ~/.Android/Sdk,
 then run: flutter doctor --android-licenses
@@ -296,6 +284,7 @@ main() {
   install_base_dependencies
   install_yay
   install_packages
+  install_steam
   install_aur_packages
   enable_services
   install_flutter
@@ -304,7 +293,6 @@ main() {
   configure_zsh
   copy_configs
   install_scripts
-  warn_missing_optional
   print_done
 }
 

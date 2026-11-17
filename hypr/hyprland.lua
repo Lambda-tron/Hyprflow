@@ -23,9 +23,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypridle")
     hl.exec_cmd("mako")
     hl.exec_cmd("~/.local/bin/battery-warning.sh")
-    hl.exec_cmd("hyprctl switchxkblayout all 1")  -- start on Swedish (index 1 of us,se,jp)
+    hl.exec_cmd("hyprctl switchxkblayout all 2")  -- start on Japanese (index 2 of us,se,jp)
     hl.exec_cmd("waybar")
-    hl.exec_cmd("exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("nm-applet --indicator")
 end)
 
@@ -35,7 +35,7 @@ end)
 ---------------------
 
 local terminal    = "foot"
-local fileManager = "~/.local/bin/plume"
+local fileManager = "plume"
 local menu        = "rofi -show drun"
 
 
@@ -193,7 +193,7 @@ hl.bind(mainMod .. " + P",              hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + I",              hl.dsp.window.pseudo({ action = "toggle" }))
 hl.bind(mainMod .. " + J",              hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + RETURN",         hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
-hl.bind(mainMod .. " + HOME",           hl.dsp.exec_cmd("hyprshot -m region"))
+hl.bind(mainMod .. " + HOME",           hl.dsp.exec_cmd("hyprshot -m region -o ~/Pictures/screenshots"))
 hl.bind(mainMod .. " + SHIFT + L",      hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + SHIFT + SPACE",  hl.dsp.exec_cmd("~/.config/hypr/scripts/cycle-kb-layout.sh"))
 
@@ -213,8 +213,8 @@ hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "right" 
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
 
--- Screenshot monitor 2 (Print) -> file
-hl.bind("Print", hl.dsp.exec_cmd("grim -o HDMI-A-2 ~/Pictures/monitor2-$(date +%Y-%m-%d_%H-%M-%S).png"), { locked = true })
+-- Screenshot monitor 2 (Print) -> ~/Pictures/screenshots
+hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m HDMI-A-2 -o ~/Pictures/screenshots"), { locked = true })
 
 -- Switch / move-to workspaces with mainMod + [0-9] (0 = workspace 10)
 for i = 1, 10 do

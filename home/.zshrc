@@ -110,7 +110,6 @@ source $ZSH/oh-my-zsh.sh
 if [[ -z "$DISPLAY" ]] && [[ "$(tty)" == "/dev/tty1" ]]; then
   exec start-hyprland
 fi
-export PATH="$HOME/.cargo/bin:$PATH"
 export CHROME_EXECUTABLE=/usr/bin/chromium
 export ANDROID_HOME=$HOME/.Android/Sdk
 export PATH="$ANDROID_HOME/platform-tools:$PATH"

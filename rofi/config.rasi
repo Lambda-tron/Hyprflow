@@ -94,7 +94,7 @@ configuration {
 * {
     font:                         "3270 Nerd Font 15";
 
-    /* Catppuccin Mocha — matches kitty / hyprlock */
+    /* Catppuccin Mocha — matches foot / hyprlock */
     base:                         #1e1e2e;
     surface0:                     #313244;
     surface1:                     #45475a;

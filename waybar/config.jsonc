@@ -146,7 +146,7 @@
             "default": ["󰕿", "󰖀", "󰕾"]
         },
         "scroll-step": 5,
-        "on-click": "/home/sosa/.cargo/bin/audiopanel",
+        "on-click": "audiopanel",
         "on-scroll-up": "~/.config/hypr/scripts/volume.sh up",
         "on-scroll-down": "~/.config/hypr/scripts/volume.sh down",
         "tooltip-format": "{desc}\n{volume}%  ·  click: mixer  ·  scroll: volume"

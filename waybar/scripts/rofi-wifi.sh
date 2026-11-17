@@ -24,7 +24,7 @@ open_editor() {
     if command -v nm-connection-editor >/dev/null 2>&1; then
         setsid nm-connection-editor >/dev/null 2>&1 &
     elif command -v nmtui >/dev/null 2>&1; then
-        setsid kitty -e nmtui >/dev/null 2>&1 &
+        setsid foot -e nmtui >/dev/null 2>&1 &
     fi
     notify "Opening advanced network setup"
 }
