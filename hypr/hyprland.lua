@@ -11,8 +11,8 @@
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 -- eDP-1 on the left (0,0 is HDMI-A-2 below), HDMI-A-2 to its left.
-hl.monitor({ output = "eDP-1",    mode = "1920x1080@60", position = "1920x0", scale = 1 })
-hl.monitor({ output = "DP-1", mode = "1920x1080@60", position = "0x0",    scale = 1 })
+hl.monitor({ output = "eDP-1",    mode = "2160x1440@60", position = "1920x0", scale = 1.2 })
+hl.monitor({ output = "DP-3", mode = "1920x1080@60", position = "0x0",    scale = 1 })
 
 
 -------------------
@@ -26,7 +26,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hyprctl switchxkblayout all 2")  -- start on Japanese (index 2 of us,se,jp)
     hl.exec_cmd("waybar")
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-    hl.exec_cmd("nm-applet --indicator")
+    hl.exec_cmd("sleep 2 && nm-applet --indicator")
 end)
 
 

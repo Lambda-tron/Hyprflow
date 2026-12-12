@@ -4,67 +4,46 @@
 {
     "layer": "top",
     "position": "top",
-    "height": 36,
-    "spacing": 6,
-    "margin-top": 6,
-    "margin-left": 10,
-    "margin-right": 10,
+    "height": 40,
+    "spacing": 10,
+    "margin-top": 0,
+    "margin-left": 4,
+    "margin-right": 4,
 
     "modules-left": [
-        "hyprland/workspaces",
-        "hyprland/submap"
+        "group/left"
     ],
     "modules-center": [
         "clock"
     ],
     "modules-right": [
-        "tray",
-        "cpu",
-        "memory",
-        "custom/fan",
-        "custom/language",
-        "custom/mic",
-        "group/audio",
-        "backlight",
-        "bluetooth",
-        "battery",
-        "group/powermenu"
+        "group/right"
     ],
 
-    // ─── Audio group: icon + hover-to-reveal slider ──────────────
-    "group/audio": {
+    // ─── Left group: workspaces + submap, one box ────────────────
+    "group/left": {
         "orientation": "horizontal",
-        "drawer": {
-            "transition-duration": 300,
-            "transition-left-to-right": false,
-            "click-to-reveal": false
-        },
         "modules": [
-            "pulseaudio",
-            "pulseaudio/slider"
+            "hyprland/workspaces",
+            "hyprland/submap"
         ]
     },
 
-    "pulseaudio/slider": {
-        "min": 0,
-        "max": 100,
-        "orientation": "horizontal"
-    },
-
-    // ─── Power sub-group: click handle reveals the menu ──────────
-    "group/powermenu": {
+    // ─── Right group: everything, one box ─────────────────────────
+    "group/right": {
         "orientation": "horizontal",
-        "drawer": {
-            "transition-duration": 300,
-            "transition-left-to-right": false,
-            "click-to-reveal": false
-        },
         "modules": [
-            "custom/power",
-            "custom/lock",
-            "custom/logout",
-            "custom/reboot",
-            "custom/shutdown"
+            "tray",
+            "cpu",
+            "memory",
+            "custom/fan",
+            "custom/language",
+            "custom/mic",
+            "pulseaudio",
+            "backlight",
+            "bluetooth",
+            "battery",
+            "custom/power"
         ]
     },
 
@@ -220,29 +199,10 @@
         "spacing": 10
     },
 
-    // ─── Power menu ──────────────────────────────────────────────
+    // ─── Power menu (click opens a small rofi menu) ───────────────
     "custom/power": {
         "format": " ",
+        "on-click": "~/.config/waybar/scripts/powermenu.sh",
         "tooltip-format": "Power menu"
-    },
-    "custom/lock": {
-        "format": "󰌾",
-        "on-click": "hyprlock",
-        "tooltip-format": "Lock"
-    },
-    "custom/logout": {
-        "format": "󰍃",
-        "on-click": "hyprctl dispatch exit",
-        "tooltip-format": "Exit Hyprland"
-    },
-    "custom/reboot": {
-        "format": "󰜉",
-        "on-click": "systemctl reboot",
-        "tooltip-format": "Reboot"
-    },
-    "custom/shutdown": {
-        "format": "󰐥",
-        "on-click": "systemctl poweroff",
-        "tooltip-format": "Shutdown"
     }
 }

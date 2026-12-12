@@ -162,8 +162,8 @@ install_steam() {
 }
 
 install_aur_packages() {
-  info "Installing AUR packages (claude-code, vesktop)..."
-  run_as_user yay -S --needed --noconfirm claude-code vesktop
+  info "Installing AUR packages (claude-code, vesktop, spotify-launcher)..."
+  run_as_user yay -S --needed --noconfirm claude-code vesktop spotify-launcher
 }
 
 enable_services() {
@@ -268,7 +268,7 @@ Installed:
 - yay, Oh My Zsh, your .zshrc / .zshenv
 - Hyprland desktop (Waybar, Rofi, Mako, foot, PipeWire, portals)
 - Fonts incl. Japanese (noto-fonts-cjk)
-- Apps: Firefox, Chromium, Discord, Vesktop, OBS, Kate, Transmission, Audacity, FreeCAD, Steam, Claude Code
+- Apps: Firefox, Chromium, Discord, Vesktop, OBS, Kate, Transmission, Audacity, FreeCAD, Steam, Claude Code, Spotify
 - Dev: Rust, Flutter (~/.flutter), JDK 17, Node/npm, PostgreSQL, scrcpy
 - Configs: ~/.config/{hypr,waybar,rofi,mako,foot,xdg-desktop-portal}
 

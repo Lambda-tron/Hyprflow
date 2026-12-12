@@ -24,48 +24,48 @@
     min-height: 0;
 }
 
+/* Fully transparent window — nothing is drawn where there's no
+   content, so the bar only ever occupies exactly what it needs.
+   Each value gets its own color and a thin underline instead of
+   a background, and sections resize naturally with their content
+   (clock widens for the date, workspaces widen with more tabs). */
 window#waybar {
     background: transparent;
     color: @text;
 }
 
-/* ─── Individual pills (each module its own) ─── */
-#workspaces,
-#tray,
+#left,
+#right {
+    padding: 3px 4px;
+}
+
+#tray { padding: 2px 12px; }
+
+/* breathing room + colored underline for each value */
 #cpu,
 #memory,
 #custom-fan,
 #custom-language,
 #custom-mic,
+#pulseaudio,
 #backlight,
 #bluetooth,
 #network,
-#battery,
-#audio,
-#powermenu {
-    background: alpha(@base, 0.85);
-    border: 1px solid alpha(@mauve, 0.28);
-    border-radius: 8px;
-    padding: 1px 11px;
-    margin: 2px 0;
-    box-shadow: 0 2px 6px alpha(#11111b, 0.5);
+#battery {
+    padding: 0 9px 3px 9px;
+    border-bottom: 2px solid currentColor;
 }
-
-#tray      { padding: 2px 10px; }
-#audio,
-#powermenu { padding: 0 4px; }
 
 /* ─── Workspaces (numbered tabs) ─────────────── */
 #workspaces {
-    padding: 2px 5px;
+    padding: 3px 2px;
 }
 
 #workspaces button {
     color: @overlay0;
     background: transparent;
-    border: 1px solid transparent;
-    border-radius: 11px;
-    padding: 0 9px;
+    border-bottom: 2px solid transparent;
+    padding: 0 7px 3px 7px;
     margin: 1px 2px;
     font-size: 13px;
     font-weight: 700;
@@ -74,70 +74,51 @@ window#waybar {
 
 #workspaces button:hover {
     color: @lavender;
-    background: alpha(@mauve, 0.15);
-    border: 1px solid alpha(@mauve, 0.4);
-    box-shadow: none;
+    border-bottom: 2px solid alpha(@lavender, 0.5);
 }
 
 #workspaces button.active {
-    color: @base;
-    background: linear-gradient(135deg, @mauve, @lavender);
-    padding: 0 14px;
-    box-shadow: 0 0 10px alpha(@mauve, 0.55);
+    color: @mauve;
+    border-bottom: 2px solid @mauve;
 }
 
 #workspaces button.empty { color: @surface1; }
 
 #workspaces button.urgent {
-    color: @base;
-    background: @red;
-    box-shadow: 0 0 10px alpha(@red, 0.55);
+    color: @red;
+    border-bottom: 2px solid @red;
 }
 
-/* ─── Clock (center — bare matrix-mono digits) ── */
+/* ─── Clock (center) ─────────────────────────── */
 #clock {
     color: @mauve;
-    background: transparent;
+    border-bottom: 2px solid alpha(@mauve, 0.8);
     font-family: "JetBrainsMono Nerd Font Mono", monospace;
     font-size: 23px;
     font-weight: 800;
     letter-spacing: 9px;
-    padding: 0 10px;
+    padding: 0 20px 3px 20px;
     text-shadow: 0 0 10px alpha(@mauve, 0.45);
 }
 
 /* ─── Submap ─────────────────────────────────── */
 #submap {
     color: @peach;
-    padding: 0 10px;
+    padding: 0 12px;
 }
 
-/* ─── Pill hover feedback ────────────────────── */
+/* ─── Hover feedback (no boxes — just a glow) ─── */
 #cpu:hover,
 #memory:hover,
 #custom-fan:hover,
 #custom-language:hover,
 #custom-mic:hover,
+#pulseaudio:hover,
 #backlight:hover,
 #bluetooth:hover,
 #network:hover,
-#battery:hover,
-#audio:hover,
-#powermenu:hover {
-    border: 1px solid alpha(@mauve, 0.6);
-    background: alpha(@mauve, 0.12);
-}
-
-/* drawer handles / menu items: no own pill */
-#audio #pulseaudio,
-#powermenu #custom-power,
-#powermenu #custom-lock,
-#powermenu #custom-logout,
-#powermenu #custom-reboot,
-#powermenu #custom-shutdown {
-    background: transparent;
-    padding: 0 7px;
-    margin: 0;
+#battery:hover {
+    text-shadow: 0 0 6px alpha(@mauve, 0.6);
 }
 
 /* ─── Accent colors ──────────────────────────── */
@@ -159,34 +140,6 @@ window#waybar {
 #network.disconnected       { color: @red; }
 #network.disabled           { color: @overlay0; }
 
-/* ─── Audio slider ───────────────────────────── */
-#pulseaudio-slider {
-    padding: 0 10px 0 4px;
-    min-width: 120px;
-}
-
-#pulseaudio-slider trough {
-    min-width: 110px;
-    min-height: 6px;
-    border-radius: 6px;
-    background: @surface1;
-}
-
-#pulseaudio-slider highlight {
-    border-radius: 6px;
-    background: linear-gradient(90deg, @mauve, @lavender);
-}
-
-#pulseaudio-slider slider {
-    background: @text;
-    border: 2px solid @mauve;
-    border-radius: 50%;
-    min-width: 14px;
-    min-height: 14px;
-    margin: -5px 0;
-    box-shadow: 0 0 6px alpha(@mauve, 0.6);
-}
-
 /* ─── Battery ────────────────────────────────── */
 #battery              { color: @green; }
 #battery.charging     { color: @green; }
@@ -201,31 +154,21 @@ window#waybar {
 }
 
 /* ─── Power menu ─────────────────────────────── */
-/* Arch logo as the hover handle. High specificity (#powermenu #custom-power)
-   so it beats the "background: transparent" drawer rule above. The glyph from
-   the config is hidden via transparent color + zero font-size. */
-#powermenu #custom-power {
+/* Arch logo as the click handle. The glyph from the config is hidden
+   via transparent color + zero font-size. */
+#custom-power {
     background: transparent url("arch-logo.png") no-repeat center;
     background-size: 18px 18px;
     min-width: 18px;
     min-height: 18px;
-    padding: 0 8px;
+    padding: 0 9px 3px 9px;
+    border-bottom: 2px solid alpha(@mauve, 0.5);
     color: transparent;
     font-size: 0;
 }
 
-#custom-power    { color: @red;      font-size: 15px; }
-#custom-lock     { color: @lavender; font-size: 14px; }
-#custom-logout   { color: @yellow;   font-size: 14px; }
-#custom-reboot   { color: @peach;    font-size: 14px; }
-#custom-shutdown { color: @red;      font-size: 14px; }
-
-#powermenu #custom-lock:hover,
-#powermenu #custom-logout:hover,
-#powermenu #custom-reboot:hover,
-#powermenu #custom-shutdown:hover {
-    background: alpha(@mauve, 0.12);
-    border-radius: 6px;
+#custom-power:hover {
+    border-bottom: 2px solid @mauve;
 }
 
 /* ─── Tray ───────────────────────────────────── */
